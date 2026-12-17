@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Ultimate Open World – Delhi</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#9bc7d5;font-family:Arial,sans-serif;touch-action:none}
+canvas{display:block;width:100%;height:100%}
+#top{position:fixed;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;gap:8px;color:white;text-shadow:0 2px 4px #000;pointer-events:none}
+.pill{background:#14232bd9;border:1px solid #ffffff40;border-radius:12px;padding:9px 12px;font-size:12px}
+#title{font-weight:900;font-size:14px}
+#controls{position:fixed;bottom:18px;left:20px;right:20px;display:flex;justify-content:space-between;align-items:end;pointer-events:none}
+#stick{width:126px;height:126px;border:2px solid #ffffff9c;border-radius:50%;background:#17232b66;position:relative;pointer-events:auto;touch-action:none}
+#knob{position:absolute;width:50px;height:50px;left:36px;top:36px;border-radius:50%;background:#ffffffc9;border:2px solid white}
+#buttons{display:flex;gap:10px;pointer-events:auto}.btn{width:68px;height:68px;border:1px solid white;border-radius:50%;background:#17232be8;color:white;font-weight:bold;touch-action:none}
+#overlay{position:fixed;inset:0;background:#101c25bd;display:grid;place-items:center;color:white}
+#panel{margin:20px;padding:24px;max-width:340px;text-align:center;background:#172a35;border:1px solid #ffffff55;border-radius:18px}
+#panel h1{margin:0 0 8px;font-size:24px}#panel p{font-size:14px;line-height:1.5;color:#d5e4e9}
+#play{padding:13px 22px;border:0;border-radius:10px;background:#f4bd4b;font-weight:900;font-size:15px}
+</style>
+</head>
+<body>
+<div id="top"><div class="pill"><div id="title">ULTIMATE OPEN WORLD · DELHI</div><div>Prototype 0.1</div></div><div class="pill" id="coords">FREE ROAM</div></div>
+<div id="controls"><div id="stick"><div id="knob"></div></div><div id="buttons"><button class="btn" id="jump">JUMP</button><button class="btn" id="run">RUN</button></div></div>
+<div id="overlay"><div id="panel"><h1>Welcome to Delhi</h1><p>Explore a small 3D Delhi-inspired neighborhood. Move with the left joystick, hold RUN to sprint and tap JUMP to hop. Keyboard: WASD, Shift and Space.</p><button id="play">START GAME</button></div></div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+<script type="module">
+import * as THREE from 'three';
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x9bc7d5);scene.fog=new THREE.Fog(0x9bc7d5,65,180);
+const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,250);
+const renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.outputColorSpace=THREE.SRGBColorSpace;document.body.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xe2f5ff,0x66523f,2));const sun=new THREE.DirectionalLight(0xffe0b2,2.2);sun.position.set(-30,55,25);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(sun);
+const mat=c=>new THREE.MeshStandardMaterial({color:c,roughness:.92});
+function cube(w,h,d,c,x,y,z){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(c));o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;scene.add(o);return o}
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(220,220),mat(0x8f9274));floor.rotation.x=-Math.PI/2;floor.position.y=-.12;floor.receiveShadow=true;scene.add(floor);
+cube(15,.12,190,0x343b40,0,0,0);cube(2,.18,190,0xb6aa91,-8.5,0,0);cube(2,.18,190,0xb6aa91,8.5,0,0);
+for(let z=-90;z<95;z+=9)cube(.18,.025,4,0xf0dfb6,0,.08,z);
+const colors=[0xd5b894,0xc6a17d,0xb8c0b6,0xe1cba7,0xaeb8b4,0xd3b39b];
+function building(x,z,w,h,d,i){cube(w,h,d,colors[i%colors.length],x,h/2,z);cube(w+.3,.3,d+.3,0x80705f,x,h+.15,z);for(let y=2;y<h-1;y+=2.8)for(let xx=-w/2+1.3;xx<w/2-.5;xx+=2.5)cube(.95,1.1,.08,0x456676,x+xx,y,z+d/2+.05)}
+for(let z=-78;z<=78;z+=18){building(-18,z,13,12+(Math.abs(z)%3),13,Math.abs(z)%6);building(18,z,13,14+(Math.abs(z)%4),13,(Math.abs(z)+2)%6);building(-47,z,14,16,14,2);building(47,z,14,19,14,4)}
+function tree(x,z){const t=new THREE.Mesh(new THREE.CylinderGeometry(.18,.25,2.2,7),mat(0x70503a));t.position.set(x,1.1,z);scene.add(t);const crown=new THREE.Mesh(new THREE.IcosahedronGeometry(1.45,1),mat(0x47754b));crown.position.set(x,3,z);crown.castShadow=true;scene.add(crown)}
+for(let z=-84;z<90;z+=14){tree(-10,z);tree(10,z)}
+const player=new THREE.Group();scene.add(player);
+const body=new THREE.Mesh(new THREE.CapsuleGeometry(.43,.85,4,8),mat(0x285b78));body.position.y=1.48;body.castShadow=true;player.add(body);
+const head=new THREE.Mesh(new THREE.SphereGeometry(.31,12,10),mat(0xa97554));head.position.y=2.43;player.add(head);
+const hair=new THREE.Mesh(new THREE.SphereGeometry(.32,10,7,0,Math.PI*2,0,Math.PI/2),mat(0x211e1b));hair.position.y=2.54;player.add(hair);
+for(const s of [-1,1]){const leg=new THREE.Mesh(new THREE.CapsuleGeometry(.16,.7,3,6),mat(0x252c38));leg.position.set(s*.2,.57,0);player.add(leg);const arm=new THREE.Mesh(new THREE.CapsuleGeometry(.13,.65,3,6),mat(0xa97554));arm.position.set(s*.54,1.45,0);player.add(arm)}
+player.position.set(0,0,12);
+const keys={};addEventListener('keydown',e=>keys[e.code]=true);addEventListener('keyup',e=>keys[e.code]=false);
+let jx=0,jy=0,sprint=false,active=false,vy=0,grounded=true,started=false;
+const stick=document.querySelector('#stick'),knob=document.querySelector('#knob');
+function updateJoy(e){const r=stick.getBoundingClientRect(),dx=e.clientX-r.left-r.width/2,dy=e.clientY-r.top-r.height/2,len=Math.hypot(dx,dy)||1,k=Math.min(1,43/len);jx=dx*k/43;jy=dy*k/43;knob.style.transform='translate('+dx*k+'px,'+dy*k+'px)'}
+stick.addEventListener('pointerdown',e=>{active=true;stick.setPointerCapture(e.pointerId);updateJoy(e)});stick.addEventListener('pointermove',e=>{if(active)updateJoy(e)});function stopJoy(){active=false;jx=jy=0;knob.style.transform='translate(0,0)'}stick.addEventListener('pointerup',stopJoy);stick.addEventListener('pointercancel',stopJoy);
+const run=document.querySelector('#run');run.addEventListener('pointerdown',()=>sprint=true);['pointerup','pointercancel','pointerleave'].forEach(e=>run.addEventListener(e,()=>sprint=false));
+function jump(){if(grounded){vy=7;grounded=false}}document.querySelector('#jump').addEventListener('pointerdown',jump);
+document.querySelector('#play').addEventListener('click',()=>{started=true;document.querySelector('#overlay').style.display='none'});
+const clock=new THREE.Clock();
+function frame(){requestAnimationFrame(frame);const dt=Math.min(clock.getDelta(),.04);if(started){let x=jx+(keys.KeyD?1:0)-(keys.KeyA?1:0),z=jy+(keys.KeyS?1:0)-(keys.KeyW?1:0),len=Math.hypot(x,z);if(len>1){x/=len;z/=len}if(len>.05){player.rotation.y=Math.atan2(x,z);const speed=(sprint||keys.ShiftLeft)?9:5;player.position.x+=x*speed*dt;player.position.z+=z*speed*dt}if(keys.Space)jump();vy-=18*dt;player.position.y=Math.max(0,player.position.y+vy*dt);if(player.position.y===0){vy=0;grounded=true}player.position.x=THREE.MathUtils.clamp(player.position.x,-58,58);player.position.z=THREE.MathUtils.clamp(player.position.z,-90,90);document.querySelector('#coords').textContent='CITY EXPLORER · '+Math.round(player.position.x)+', '+Math.round(player.position.z)}
+const target=new THREE.Vector3(player.position.x,player.position.y+1.4,player.position.z);const offset=new THREE.Vector3(0,5,9).applyAxisAngle(new THREE.Vector3(0,1,0),player.rotation.y);camera.position.lerp(target.clone().add(offset),.12);camera.lookAt(target);renderer.render(scene,camera)}
+frame();addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.5))});
+</script></body></html>
